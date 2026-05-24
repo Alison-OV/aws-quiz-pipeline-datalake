@@ -1,0 +1,14 @@
+services:
+  localstack:
+    image: localstack/localstack:3.0
+    container_name: localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=sqs,s3,dynamodb
+      - DEBUG=1
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.worker

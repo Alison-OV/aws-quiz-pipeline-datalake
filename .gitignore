@@ -1,0 +1,21 @@
+# Entornos virtuales
+venv/
+.env
+
+# Temporales e información local de LocalStack (SÚPER IMPORTANTE)
+localstack/
+.localstack/
+tmp/
+logs/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDEs
+.vscode/
+.idea/
+
+# Datos pesados
+datasets/*.csv
+datasets/*.parquet

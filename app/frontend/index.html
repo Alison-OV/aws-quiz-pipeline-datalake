@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Platform - AO</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f6f9; color: #333; }
+        h1 { color: #1e293b; }
+        button { background-color: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; margin-right: 10px; }
+        button:hover { background-color: #1d4ed8; }
+        .quiz-card { background: white; padding: 15px; margin-top: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 400px; }
+        #log { margin-top: 20px; padding: 15px; background: #1e1e1e; color: #7cfc00; font-family: monospace; border-radius: 5px; min-height: 50px; }
+    </style>
+</head>
+<body>
+
+<h1>Quiz Platform 🎯</h1>
+<p>Interactúa con la API de FastAPI y dispara eventos hacia LocalStack SQS.</p>
+
+<button onclick="loadQuizzes()">1. Cargar Cuestionarios</button>
+<button onclick="sendFakeSubmission()">2. Simular Envío de Quiz</button>
+
+<h3>📚 Lista de Cuestionarios:</h3>
+<div id="result"><i>Haz clic en "Cargar Cuestionarios" para ver la lista...</i></div>
+
+<h3>🖥️ Consola de Eventos (Logs API):</h3>
+<div id="log">> Esperando acciones...</div>
+
+<script>
+const API_URL = 'http://localhost:8000';
+
+async function loadQuizzes() {
+    try {
+        const response = await fetch(`${API_URL}/listquizzes`);
+        const data = await response.json();
+        
+        let html = '';
+        data.quizzes.forEach(quiz => {
+            html += `
+                <div class="quiz-card">
+                    <strong>📌 ${quiz.title}</strong><br>
+                    Preguntas: ${quiz.questions} | Dificultad: ${quiz.difficulty}
+                </div>
+            `;
+        });
+        document.getElementById('result').innerHTML = html;
+        document.getElementById('log').innerHTML = `> Cuestionarios cargados con éxito desde la API.`;
+    } catch (error) {
+        document.getElementById('log').innerHTML = `❌ Error al conectar con el Backend: ${error.message}`;
+    }
+}
+
+async function sendFakeSubmission() {
+    // Generar datos aleatorios para la prueba
+    const randomId = "sub-" + Math.floor(Math.random() * 900 + 100);
+    const submissionPayload = {
+        submission_id: randomId,
+        user: "usuario_demo"
+    };
+
+    document.getElementById('log').innerHTML = `> Enviando ${randomId} a la API...`;
+
+    try {
+        const response = await fetch(`${API_URL}/submit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(submissionPayload)
+        });
+        const data = await response.json();
+        
+        document.getElementById('log').innerHTML = `✅ Respuesta API: ${data.status} (MessageID: ${data.message_id})`;
+    } catch (error) {
+        document.getElementById('log').innerHTML = `❌ Error al enviar intento: ${error.message}`;
+    }
+}
+</script>
+
+</body>
+</html>
